@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sindor Gafurov</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e2c47a;
+      --gold-dim: #8a6d2f;
+      --black: #080808;
+      --black-card: #111111;
+      --white: #f5f0e8;
+      --white-dim: #a89880;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* STARS CANVAS */
+    #starsCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Grain */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1; opacity: 0.35;
+    }
+
+    .top-line {
+      position: relative; z-index: 2;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    /* HEADER */
+    .header {
+      position: relative; z-index: 2;
+      padding: 48px 32px 28px;
+      text-align: center;
+      animation: fadeDown 0.9s ease both;
+    }
+    .photo-wrap {
+      margin: 0 auto 24px;
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-dim);
+      display: flex; align-items: center; justify-content: center;
+      background: #0e0e0e;
+      position: relative;
+    }
+    .photo-wrap::before {
+      content: '';
+      position: absolute; inset: -4px; border-radius: 50%;
+      border: 1px solid transparent;
+      background: linear-gradient(135deg, var(--gold), transparent, var(--gold)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+    .photo-initials {
+      font-family: 'Cinzel', serif;
+      font-size: 26px; font-weight: 600;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(20px, 6.5vw, 32px);
+      font-weight: 600; letter-spacing: 0.16em;
+      background: linear-gradient(135deg, #c9a84c 0%, #f0d98a 45%, #c9a84c 70%, #a07828 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+    .header-divider {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; margin: 14px auto 0;
+    }
+    .header-divider span {
+      display: block; height: 1px; width: 60px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim));
+    }
+    .header-divider span:last-child {
+      background: linear-gradient(90deg, var(--gold-dim), transparent);
+    }
+    .header-divider i {
+      width: 5px; height: 5px;
+      background: var(--gold); transform: rotate(45deg); display: block;
+    }
+
+    /* PAGE */
+    .page { position: relative; z-index: 2; }
+    .page.hidden { display: none; }
+    .subpage { display: none; flex-direction: column; min-height: 100vh; position: relative; z-index: 2; }
+    .subpage.active { display: flex; }
+
+    .back-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 18px 20px 8px; cursor: pointer;
+      animation: fadeDown 0.4s ease both;
+    }
+    .back-bar svg { width: 20px; height: 20px; stroke: var(--gold); }
+    .back-bar span {
+      font-size: 13px; font-weight: 300;
+      letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase;
+    }
+    .subpage-title {
+      font-family: 'Cinzel', serif;
+      font-size: 11px; letter-spacing: 0.35em;
+      color: var(--gold-dim); text-transform: uppercase;
+      text-align: center; padding: 4px 20px 18px;
+      animation: fadeDown 0.5s 0.05s ease both;
+    }
+    .subpage-content {
+      flex: 1; margin: 0 20px;
+      background: var(--black-card);
+      border: 1px solid #1e1e1e; border-radius: 12px;
+      overflow: hidden;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+
+    /* MAIN BUTTONS */
+    .main-buttons {
+      margin: 28px 20px 0;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .main-btn {
+      display: flex; align-items: center; gap: 16px;
+      padding: 17px 20px;
+      background: rgba(17,17,17,0.85);
+      border: 1px solid #1e1e1e; border-radius: 12px;
+      cursor: pointer; text-decoration: none; color: var(--white);
+      transition: border-color 0.2s, background 0.2s;
+      animation: fadeUp 0.7s ease both;
+      backdrop-filter: blur(4px);
+    }
+    .main-btn:nth-child(1) { animation-delay: 0.05s; }
+    .main-btn:nth-child(2) { animation-delay: 0.12s; }
+    .main-btn:nth-child(3) { animation-delay: 0.19s; }
+    .main-btn:nth-child(4) { animation-delay: 0.26s; }
+    .main-btn:nth-child(5) { animation-delay: 0.33s; }
+    .main-btn:hover, .main-btn:active {
+      border-color: var(--gold-dim);
+      background: rgba(201,168,76,0.07);
+    }
+    .btn-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: #181818; border: 1px solid #252525;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .btn-icon svg { width: 20px; height: 20px; }
+    .btn-label { flex: 1; font-size: 15px; font-weight: 300; letter-spacing: 0.06em; }
+    .btn-arrow { color: #3a3a3a; font-size: 20px; line-height: 1; }
+
+    /* SUB ROWS */
+    .sub-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 18px;
+      text-decoration: none; color: var(--white);
+      border-bottom: 1px solid #1a1a1a;
+      transition: background 0.2s;
+    }
+    .sub-row:last-child { border-bottom: none; }
+    .sub-row:hover, .sub-row:active { background: rgba(201,168,76,0.06); }
+    .sub-icon {
+      width: 38px; height: 38px; border-radius: 8px;
+      background: #1a1a1a; border: 1px solid #252525;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sub-icon svg { width: 18px; height: 18px; }
+    .sub-info { flex: 1; }
+    .sub-info-label {
+      font-size: 9px; font-weight: 400; letter-spacing: 0.35em;
+      color: var(--gold-dim); text-transform: uppercase; margin-bottom: 3px;
+    }
+    .sub-info-value { font-size: 14px; font-weight: 300; letter-spacing: 0.02em; }
+    .sub-arrow { color: #333; font-size: 18px; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center; padding: 32px 20px 44px;
+      position: relative; z-index: 2;
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+    .footer-line {
+      width: 60px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+      margin: 0 auto 14px;
+    }
+    .footer-text {
+      font-size: 10px; font-weight: 300;
+      letter-spacing: 0.25em; color: #2a2a2a; text-transform: uppercase;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="starsCanvas"></canvas>
+
+<!-- ═══ MAIN PAGE ═══ -->
+<div class="page" id="mainPage">
+  <div class="top-line"></div>
+  <div class="header">
+    <div class="photo-wrap"><span class="photo-initials">SG</span></div>
+    <div class="header-name">SINDOR GAFUROV</div>
+    <div class="header-divider"><span></span><i></i><span></span></div>
+  </div>
+
+  <div class="main-buttons">
+
+    <div class="main-btn" onclick="showSubpage('subContact')">
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/>
+        </svg>
+      </div>
+      <span class="btn-label">Aloqa</span>
+      <span class="btn-arrow">›</span>
+    </div>
+
+    <a class="main-btn" href="https://www.instagram.com/sindorgafurov?igsh=MXhxcWR2MXd5bHlp" target="_blank">
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <circle cx="12" cy="12" r="4.5"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="#c9a84c" stroke="none"/>
+        </svg>
+      </div>
+      <span class="btn-label">Instagram</span>
+      <span class="btn-arrow">›</span>
+    </a>
+
+    <a class="main-btn" href="https://t.me/SGS_500" target="_blank">
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="#c9a84c">
+          <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.19 13.888l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.958.671z"/>
+        </svg>
+      </div>
+      <span class="btn-label">Telegram</span>
+      <span class="btn-arrow">›</span>
+    </a>
+
+    <a class="main-btn" href="https://maps.app.goo.gl/KBCrrX7KMoKcCK917?g_st=atm" target="_blank">
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <span class="btn-label">Ish joyi</span>
+      <span class="btn-arrow">›</span>
+    </a>
+
+    <a class="main-btn" href="https://t.ly/XMJYK" target="_blank">
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2"/>
+          <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
+          <line x1="12" y1="12" x2="12" y2="16"/>
+          <line x1="10" y1="14" x2="14" y2="14"/>
+        </svg>
+      </div>
+      <span class="btn-label">Biznes</span>
+      <span class="btn-arrow">›</span>
+    </a>
+
+  </div>
+
+
+</div>
+
+<!-- ═══ ALOQA SUBPAGE ═══ -->
+<div class="subpage" id="subContact">
+  <div class="top-line"></div>
+  <div class="back-bar" onclick="goBack()">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    <span>Orqaga</span>
+  </div>
+  <div class="subpage-title">Aloqa</div>
+  <div class="subpage-content">
+    <a class="sub-row" href="tel:+998998890612">
+      <div class="sub-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/>
+        </svg>
+      </div>
+      <div class="sub-info">
+        <div class="sub-info-label">Asosiy</div>
+        <div class="sub-info-value">+998 99 889 06 12</div>
+      </div>
+      <span class="sub-arrow">›</span>
+    </a>
+    <a class="sub-row" href="tel:+998998140700">
+      <div class="sub-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/>
+        </svg>
+      </div>
+      <div class="sub-info">
+        <div class="sub-info-label">Qo'shimcha</div>
+        <div class="sub-info-value">+998 99 814 07 00</div>
+      </div>
+      <span class="sub-arrow">›</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  // ── STARS ──
+  (function() {
+    var canvas = document.getElementById('starsCanvas');
+    var ctx = canvas.getContext('2d');
+    var stars = [];
+    var W, H;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    function initStars() {
+      stars = [];
+      for (var i = 0; i < 120; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.4 + 0.2,
+          alpha: Math.random() * 0.6 + 0.1,
+          speed: Math.random() * 0.25 + 0.05,
+          drift: (Math.random() - 0.5) * 0.15,
+          twinkleSpeed: Math.random() * 0.015 + 0.005,
+          twinkleDir: Math.random() > 0.5 ? 1 : -1,
+          gold: Math.random() < 0.18
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        s.alpha += s.twinkleSpeed * s.twinkleDir;
+        if (s.alpha > 0.75 || s.alpha < 0.05) s.twinkleDir *= -1;
+        s.y -= s.speed;
+        s.x += s.drift;
+        if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; }
+        if (s.x < -2) s.x = W + 2;
+        if (s.x > W + 2) s.x = -2;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        if (s.gold) {
+          ctx.fillStyle = 'rgba(201,168,76,' + s.alpha + ')';
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,' + s.alpha + ')';
+        }
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    initStars();
+    draw();
+    window.addEventListener('resize', function() { resize(); initStars(); });
+  })();
+
+  // ── NAVIGATION ──
+  function showSubpage(id) {
+    document.getElementById('mainPage').classList.add('hidden');
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  function goBack() {
+    document.querySelectorAll('.subpage').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('mainPage').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
